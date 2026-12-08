@@ -1,0 +1,17 @@
+name: feishu-model-picker
+version: 0.3.0
+kind: standalone
+label: Feishu Model Picker
+description: >
+  给飞书补上交互式模型选择卡片：发 /model（无参）弹出一张卡片，先点 provider、再点模型，
+  点一下就切；卡片上有「本会话 / 全局」两个按钮选择范围（全局走 Hermes 原生的
+  /model --global 语义）。纯插件实现：通过 ctx.register_platform_handler("feishu", ...)
+  在适配器连上时挂上 send_model_picker，并用 pre_gateway_dispatch 记下 /model 的锚点消息，
+  让卡片在话题里也能发出来、点得动。不改任何 core 源码，随时可 disable。
+
+  2026-12-09：适配官方 feishu 插件（适配器从 core 迁出）——卡片点击鉴权改为优先委托官方
+  cards/authz.is_operator_authorized（open_id/user_id/union_id 三种 ID 形态逐个试），
+  修复迁移后主人点卡片被判「🔒 无权操作」的问题；官方插件不在时回退旧两代 core 接口。
+author: 雪碧
+provides_hooks:
+  - pre_gateway_dispatch
