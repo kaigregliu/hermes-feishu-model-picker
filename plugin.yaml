@@ -1,5 +1,5 @@
 name: feishu-model-picker
-version: 0.3.0
+version: 0.3.1
 kind: standalone
 label: Feishu Model Picker
 description: >
@@ -13,5 +13,6 @@ description: >
   cards/authz.is_operator_authorized（open_id/user_id/union_id 三种 ID 形态逐个试），
   修复迁移后主人点卡片被判「🔒 无权操作」的问题；官方插件不在时回退旧两代 core 接口。
 author: 雪碧
+requires_hermes: ">=0.21.5"
 provides_hooks:
   - pre_gateway_dispatch
