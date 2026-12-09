@@ -160,7 +160,9 @@ hermes plugins doctor feishu-model-picker                       # expect: OK …
 2026-12 migration that is the official `feishu` plugin; the bundled-adapter path is still
 supported through the legacy fallback), running plugins in-process (`plugins.isolation:
 in_process`, the default). No Python dependencies — `lark_oapi` ships with Hermes and is imported
-lazily, only when a card is actually sent. Disabling:
+lazily, only when a card is actually sent. `lark-cli` must be on `PATH` for in-place card
+refreshes; without it the switch still completes, but the card stays on its old face and you get
+the result as a follow-up text message. Disabling:
 
 ```bash
 hermes plugins disable feishu-model-picker
@@ -206,9 +208,9 @@ hermes gateway restart
 
 - **Network:** card delivery and the supplementary result text go through the receiving bot's
   `_feishu_send_with_retry` (`messages.create`, or `messages.reply` with `reply_in_thread=true`);
-  the thread-anchor fallback calls `_fetch_last_message_in_thread` (`messages.list`). In-place card
-  refreshes cost **no** API call — they are returned to the SDK as the card-action response
-  (`_card_response`). Nothing else is contacted; no telemetry.
+  the thread-anchor fallback calls `_fetch_last_message_in_thread` (`messages.list`); in-place
+  card refresh is a `PATCH /open-apis/im/v1/messages/<id>` issued through `lark-cli`. Nothing else
+  is contacted; no telemetry.
 - **Credentials:** none handled. Every call goes through the Feishu client of the bot that
   received the message, which Hermes already authenticated.
 - **State:** picker states (`picker_id` → providers, current model, scope, `on_model_selected`,
@@ -391,7 +393,8 @@ hermes plugins doctor feishu-model-picker                       # 期望：OK �
 **前提：** Hermes Agent 的飞书适配器已配好并在线（2026-12 迁移之后就是官方 `feishu`
 插件；内置适配器路径仍通过旧接口回退支持），且插件在进程内运行（`plugins.isolation:
 in_process`，这也是默认值）。不需要任何 Python 依赖 —— `lark_oapi` 随 Hermes 一起装，
-只在真正发卡时才懒加载。停用：
+只在真正发卡时才懒加载。卡片原地刷新需要 `lark-cli` 在 `PATH` 上；没有它切换照样完成，
+只是卡片停在旧样子，结果改由补发的文本消息告诉你。停用：
 
 ```bash
 hermes plugins disable feishu-model-picker
@@ -434,8 +437,8 @@ hermes gateway restart
 
 - **网络：** 发卡和补发结果文本都走「收到消息的那个 bot」的 `_feishu_send_with_retry`
   （`messages.create`，或带 `reply_in_thread=true` 的 `messages.reply`）；话题锚点回退时调
-  `_fetch_last_message_in_thread`（`messages.list`）。卡片原地刷新**不消耗任何 API 调用** ——
-  它是作为卡片点击的响应（`_card_response`）直接回给 SDK 的。除此之外不联系任何服务，没有埋点。
+  `_fetch_last_message_in_thread`（`messages.list`）；卡片原地刷新是经 `lark-cli` 打的
+  `PATCH /open-apis/im/v1/messages/<id>`。除此之外不联系任何服务，没有埋点。
 - **凭据：** 不碰。所有调用都走收到那条消息的 bot 的飞书客户端，那是 Hermes 已经
   登录好的。
 - **状态：** picker 状态（`picker_id` → providers、当前模型、范围、`on_model_selected`、
