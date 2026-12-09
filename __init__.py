@@ -799,17 +799,7 @@ def _norm_provider(value: Any) -> str:
 
 
 def _lark_cli() -> Optional[str]:
-    found = shutil.which("lark-cli")
-    if found:
-        return found
-    for candidate in (
-        "/Users/kai/.hermes/node/bin/lark-cli",
-        "/usr/local/bin/lark-cli",
-        "/opt/homebrew/bin/lark-cli",
-    ):
-        if shutil.which(candidate):
-            return candidate
-    return None
+    return shutil.which("lark-cli")
 
 
 async def _patch_card(adapter: Any, message_id: str, card: dict) -> bool:
