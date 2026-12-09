@@ -124,9 +124,14 @@ hermes gateway restart
 
 ```bash
 cd ~/.hermes/hermes-agent
-./venv/bin/python ~/.hermes/plugins/feishu-model-picker/tests/test_plugin.py   # 63 项，全 PASS
+./venv/bin/python ~/.hermes/plugins/feishu-model-picker/tests/test_plugin.py   # 66 项，全 PASS
 ./venv/bin/hermes plugins doctor feishu-model-picker                          # 运行时契约 OK
 ```
+
+自测需要两样东西（插件本身运行时不需要，SDK 是惰性导入）：
+`lark-oapi`（活体回调重绑定用例会构造真实的 `EventDispatcherHandler`），以及 Hermes core
+（`FakeAdapter` 从 `gateway.platforms.base` 导入 `SendResult`）。CI 会把 core clone 到
+`~/.hermes/hermes-agent` —— 测试就是按这个路径找它的。最小依赖：`lark-oapi==1.6.8` + `ruamel.yaml`。
 
 测试覆盖：发卡结构、`/model` 快照与锚点、范围按钮（provider 页 / 模型页 / 翻页 / 返回）、
 全局切换合成命令（source + thread + `--global`）、话题里的兜底文本、会话切换回调、

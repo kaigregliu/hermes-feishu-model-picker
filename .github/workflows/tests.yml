@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
 
-# Least privilege: this job only reads the checkout.
+# Least privilege: this job only reads the checkout and the public Hermes repo.
 permissions:
   contents: read
 
@@ -22,12 +22,18 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # The live card-handler rebinding test builds a real EventDispatcherHandler,
-      # so the tests need the Feishu SDK even though the plugin imports it lazily.
-      - name: Install lark-oapi
-        run: pip install "lark-oapi==1.6.8"
+      # The self-test imports gateway.platforms.base.SendResult from Hermes core and
+      # builds a real EventDispatcherHandler, so it needs both. The plugin itself
+      # imports the SDK lazily. ruamel.yaml is what that core import pulls in.
+      - name: Install dependencies
+        run: pip install "lark-oapi==1.6.8" "ruamel.yaml"
 
-      # The self-test skips the Hermes-dependent cases when no checkout is present,
-      # so it runs standalone with FakeCtx + FakeAdapter.
-      - name: Self-test (FakeAdapter, no Hermes required)
+      # The test resolves Hermes at ~/.hermes/hermes-agent (see _HERMES_SRC), so the
+      # checkout has to land exactly there. Pinned to a release tag rather than a
+      # floating branch: a moving head would make CI results depend on the day.
+      - name: Clone Hermes Agent
+        run: |
+          git clone --depth 1 --branch v2026.9.24 https://github.com/NousResearch/hermes-agent.git "$HOME/.hermes/hermes-agent"
+
+      - name: Self-test (FakeAdapter + FakeCtx, no Feishu connection)
         run: python tests/test_plugin.py
