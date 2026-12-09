@@ -24,9 +24,10 @@ jobs:
 
       # The self-test imports gateway.platforms.base.SendResult from Hermes core and
       # builds a real EventDispatcherHandler, so it needs both. The plugin itself
-      # imports the SDK lazily. ruamel.yaml is what that core import pulls in.
+      # imports the SDK lazily. ruamel.yaml and pyyaml are what that core import
+      # pulls in (verified: a clean venv with exactly these three runs ALL PASS).
       - name: Install dependencies
-        run: pip install "lark-oapi==1.6.8" "ruamel.yaml"
+        run: pip install "lark-oapi==1.6.8" "ruamel.yaml" "pyyaml"
 
       # The test resolves Hermes at ~/.hermes/hermes-agent (see _HERMES_SRC), so the
       # checkout has to land exactly there. Pinned to a release tag rather than a
